@@ -1,0 +1,14 @@
+resources:
+  schemas:
+    bronze:
+      catalog_name: ${var.catalog}
+      name: ${var.prefix}_bronze
+      comment: Raw booking changes, exactly as they arrived.
+    silver:
+      catalog_name: ${var.catalog}
+      name: ${var.prefix}_silver
+      comment: Cleaned booking changes, current bookings and booking history.
+    gold:
+      catalog_name: ${var.catalog}
+      name: ${var.prefix}_gold
+      comment: Tables and views shaped for the people who use them.

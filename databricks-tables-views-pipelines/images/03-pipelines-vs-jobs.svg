@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 740" width="1320" height="740" role="img" aria-labelledby="t d">
+<title id="t">Two pipelines and the jobs that run them</title>
+<desc id="d">The live_feed job keeps the live pipeline running, and that pipeline turns bronze booking_updates into booking_updates_clean. The daily_refresh job runs a freshness check, then the batch pipeline, then data tests. The batch pipeline builds bookings, booking_history and four materialized views. Guest operations reads views.</desc>
+<style>
+text { font-family: ui-rounded, 'SF Pro Rounded', Nunito, 'Varela Round', 'Segoe UI', system-ui, sans-serif; }
+.mono { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
+.float { animation: float 5s ease-in-out infinite; transform-box: fill-box; }
+@keyframes float { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-5px) } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+
+.step { animation: step 6s ease-in-out infinite; }
+@keyframes step { 0%,100% { opacity: 0 } 6%,22% { opacity: 1 } 30% { opacity: 0 } }
+</style>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#F8F3FD"/><stop offset="1" stop-color="#EDF3FB"/>
+  </linearGradient>
+  <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#fff" stop-opacity=".65"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+  </linearGradient>
+  <filter id="clay" x="-25%" y="-25%" width="150%" height="165%" color-interpolation-filters="sRGB">
+    <feGaussianBlur in="SourceAlpha" stdDeviation="8" result="blur"/>
+    <feOffset in="blur" dx="6" dy="10" result="ob"/>
+    <feFlood flood-color="#4B3B7A" flood-opacity=".20"/>
+    <feComposite in2="ob" operator="in" result="outer"/>
+    <feComponentTransfer in="SourceAlpha" result="inv"><feFuncA type="table" tableValues="1 0"/></feComponentTransfer>
+    <feGaussianBlur in="inv" stdDeviation="5" result="invb"/>
+    <feOffset in="invb" dx="-4" dy="-6" result="d"/>
+    <feFlood flood-color="#2A1F4D" flood-opacity=".13"/>
+    <feComposite in2="d" operator="in"/>
+    <feComposite in2="SourceAlpha" operator="in" result="innerDark"/>
+    <feOffset in="invb" dx="4" dy="5" result="l"/>
+    <feFlood flood-color="#fff" flood-opacity=".85"/>
+    <feComposite in2="l" operator="in"/>
+    <feComposite in2="SourceAlpha" operator="in" result="innerLight"/>
+    <feMerge><feMergeNode in="outer"/><feMergeNode in="SourceGraphic"/><feMergeNode in="innerDark"/><feMergeNode in="innerLight"/></feMerge>
+  </filter>
+  <filter id="soft" x="-30%" y="-30%" width="160%" height="170%">
+    <feDropShadow dx="3" dy="5" stdDeviation="4" flood-color="#4B3B7A" flood-opacity=".18"/>
+  </filter>
+</defs>
+<rect width="1320" height="740" rx="36" fill="url(#bg)"/>
+<text x="60" y="70" font-size="30" font-weight="800" fill="#3B3355" text-anchor="start">Pipelines build the tables, and jobs decide when they run</text><text x="60" y="102" font-size="17" font-weight="500" fill="#6B6388" text-anchor="start">Both pipelines are the same type of object. One job keeps the live one running, and one job runs the batch one each day.</text>
+<rect x="60" y="130" width="430" height="160" rx="30" fill="#E3F0FB" filter="url(#clay)"/><rect x="65" y="134" width="420" height="72" rx="25" fill="url(#gloss)" pointer-events="none"/>
+<g class="float"><circle cx="112" cy="210" r="30" fill="#FFFDFB" filter="url(#clay)"/><path d="M115 196 L104 212 H112 L109 224 L121 207 H113 Z" fill="#1F5A8A"/></g>
+<text x="160" y="180" font-size="20" font-weight="800" fill="#1F5A8A" text-anchor="start">live_feed job</text><text x="160" y="204" font-size="13.5" font-weight="600" fill="#6B6388" text-anchor="start">continuous, paused until you start it</text>
+<rect x="160" y="218" width="190" height="58" rx="18" fill="#FFFDFB" filter="url(#clay)"/><rect x="165" y="222" width="180" height="26" rx="13" fill="url(#gloss)" pointer-events="none"/><text x="176" y="242" font-size="13.5" font-weight="700" fill="#3B3355" text-anchor="start" class="mono">live_pipeline</text><rect x="174" y="250" width="104" height="20" rx="10.0" fill="#C4E1FA"/><text x="225.9" y="263.5" font-size="11" font-weight="700" fill="#1F5A8A" text-anchor="middle">pipeline task</text>
+<rect x="530" y="130" width="730" height="160" rx="30" fill="#EEE8FB" filter="url(#clay)"/><rect x="535" y="134" width="720" height="72" rx="25" fill="url(#gloss)" pointer-events="none"/>
+<g class="float"><circle cx="582" cy="210" r="30" fill="#FFFDFB" filter="url(#clay)"/><circle cx="582" cy="210" r="14" fill="none" stroke="#4E3A99" stroke-width="3.5"/><path d="M582 203 V210 L588 214" fill="none" stroke="#4E3A99" stroke-width="3.5" stroke-linecap="round"/></g>
+<text x="630" y="180" font-size="20" font-weight="800" fill="#4E3A99" text-anchor="start">daily_refresh job</text><text x="630" y="204" font-size="13.5" font-weight="600" fill="#6B6388" text-anchor="start">06:00 UTC, one task after the other</text>
+<rect x="630" y="218" width="180" height="58" rx="18" fill="#FFFDFB" filter="url(#clay)"/><rect x="635" y="222" width="170" height="26" rx="13" fill="url(#gloss)" pointer-events="none"/><text x="646" y="242" font-size="13.5" font-weight="700" fill="#3B3355" text-anchor="start" class="mono">freshness_check</text><rect x="644" y="250" width="71" height="20" rx="10.0" fill="#FBD9B8"/><text x="679.4" y="263.5" font-size="11" font-weight="700" fill="#8A4B12" text-anchor="middle">SQL task</text>
+<rect x="840" y="218" width="190" height="58" rx="18" fill="#FFFDFB" filter="url(#clay)"/><rect x="845" y="222" width="180" height="26" rx="13" fill="url(#gloss)" pointer-events="none"/><text x="856" y="242" font-size="13.5" font-weight="700" fill="#3B3355" text-anchor="start" class="mono">batch_pipeline</text><rect x="854" y="250" width="104" height="20" rx="10.0" fill="#C4E1FA"/><text x="905.9" y="263.5" font-size="11" font-weight="700" fill="#1F5A8A" text-anchor="middle">pipeline task</text>
+<rect x="1060" y="218" width="170" height="58" rx="18" fill="#FFFDFB" filter="url(#clay)"/><rect x="1065" y="222" width="160" height="26" rx="13" fill="url(#gloss)" pointer-events="none"/><text x="1076" y="242" font-size="13.5" font-weight="700" fill="#3B3355" text-anchor="start" class="mono">data_tests</text><rect x="1074" y="250" width="71" height="20" rx="10.0" fill="#FAD0DF"/><text x="1109.4" y="263.5" font-size="11" font-weight="700" fill="#8F2E55" text-anchor="middle">SQL task</text>
+<path d="M810 247 L840 247" fill="none" stroke="#B9AED6" stroke-width="3" stroke-linecap="round"/>
+<path d="M1030 247 L1060 247" fill="none" stroke="#B9AED6" stroke-width="3" stroke-linecap="round"/>
+<rect class="step" style="animation-delay:0.0s" x="626" y="214" width="188" height="66" rx="21" fill="none" stroke="#8B6FE0" stroke-width="3" opacity="0"/>
+<rect class="step" style="animation-delay:1.5s" x="836" y="214" width="198" height="66" rx="21" fill="none" stroke="#8B6FE0" stroke-width="3" opacity="0"/>
+<rect class="step" style="animation-delay:3.0s" x="1056" y="214" width="178" height="66" rx="21" fill="none" stroke="#8B6FE0" stroke-width="3" opacity="0"/>
+<path d="M255 276 L255 340" fill="none" stroke="#8B6FE0" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 8"/><path d="M935 276 L935 340" fill="none" stroke="#8B6FE0" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 8"/>
+<rect x="60" y="340" width="430" height="230" rx="30" fill="#E6F1FB" filter="url(#clay)"/><rect x="65" y="344" width="420" height="104" rx="25" fill="url(#gloss)" pointer-events="none"/><text x="88" y="382" font-size="20" font-weight="800" fill="#1F5A8A" text-anchor="start">Live pipeline</text><text x="88" y="406" font-size="13.5" font-weight="600" fill="#6B6388" text-anchor="start">Keeps running while the job runs, seconds behind bronze.</text>
+<rect x="530" y="340" width="730" height="230" rx="30" fill="#E9F5EE" filter="url(#clay)"/><rect x="535" y="344" width="720" height="104" rx="25" fill="url(#gloss)" pointer-events="none"/><text x="558" y="382" font-size="20" font-weight="800" fill="#1E6B45" text-anchor="start">Batch pipeline</text><text x="558" y="406" font-size="13.5" font-weight="600" fill="#6B6388" text-anchor="start">Reads the changes since the last run, then stops.</text>
+<path d="M255 485 C275.0 485 275.0 485 295 485" fill="none" stroke="#9CC3E6" stroke-width="3" stroke-linecap="round"/><circle r="5" fill="#3D8BD0" filter="url(#soft)" opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.08;.9;1" dur="2.4s" begin="0.00s" repeatCount="indefinite"/><animateMotion path="M255 485 C275.0 485 275.0 485 295 485" dur="2.4s" begin="0.00s" repeatCount="indefinite" calcMode="spline" keyTimes="0;1" keySplines=".4 0 .6 1"/></circle>
+<path d="M470 485 C515.0 485 515.0 455 560 455" fill="none" stroke="#9CC3E6" stroke-width="3" stroke-linecap="round"/><circle r="5" fill="#3D8BD0" filter="url(#soft)" opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.08;.9;1" dur="2.4s" begin="0.00s" repeatCount="indefinite"/><animateMotion path="M470 485 C515.0 485 515.0 455 560 455" dur="2.4s" begin="0.00s" repeatCount="indefinite" calcMode="spline" keyTimes="0;1" keySplines=".4 0 .6 1"/></circle>
+<path d="M470 485 C515.0 485 515.0 525 560 525" fill="none" stroke="#9CC3E6" stroke-width="3" stroke-linecap="round"/><circle r="5" fill="#3D8BD0" filter="url(#soft)" opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.08;.9;1" dur="2.4s" begin="0.00s" repeatCount="indefinite"/><animateMotion path="M470 485 C515.0 485 515.0 525 560 525" dur="2.4s" begin="0.00s" repeatCount="indefinite" calcMode="spline" keyTimes="0;1" keySplines=".4 0 .6 1"/></circle>
+<path d="M735 455 C765.0 455 765.0 455 795 455" fill="none" stroke="#9CC3E6" stroke-width="3" stroke-linecap="round"/><circle r="5" fill="#3D8BD0" filter="url(#soft)" opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.08;.9;1" dur="2.4s" begin="0.00s" repeatCount="indefinite"/><animateMotion path="M735 455 C765.0 455 765.0 455 795 455" dur="2.4s" begin="0.00s" repeatCount="indefinite" calcMode="spline" keyTimes="0;1" keySplines=".4 0 .6 1"/></circle>
+<path d="M735 525 C765.0 525 765.0 525 795 525" fill="none" stroke="#9CC3E6" stroke-width="3" stroke-linecap="round"/><circle r="5" fill="#3D8BD0" filter="url(#soft)" opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.08;.9;1" dur="2.4s" begin="0.00s" repeatCount="indefinite"/><animateMotion path="M735 525 C765.0 525 765.0 525 795 525" dur="2.4s" begin="0.00s" repeatCount="indefinite" calcMode="spline" keyTimes="0;1" keySplines=".4 0 .6 1"/></circle>
+<rect x="80" y="460" width="175" height="50" rx="16" fill="#FFFDFB" filter="url(#clay)"/><rect x="85" y="464" width="165" height="22" rx="11" fill="url(#gloss)" pointer-events="none"/><rect x="90" y="498" width="40" height="5" rx="2.5" fill="#8A4B12" opacity=".6"/><text x="92" y="488" font-size="11" font-weight="700" fill="#3B3355" text-anchor="start" class="mono">booking_updates</text>
+<rect x="295" y="460" width="175" height="50" rx="16" fill="#FFFDFB" filter="url(#clay)"/><rect x="300" y="464" width="165" height="22" rx="11" fill="url(#gloss)" pointer-events="none"/><rect x="305" y="498" width="40" height="5" rx="2.5" fill="#1F5A8A" opacity=".6"/><text x="307" y="488" font-size="11" font-weight="700" fill="#3B3355" text-anchor="start" class="mono">booking_updates_clean</text>
+<rect x="560" y="430" width="175" height="50" rx="16" fill="#FFFDFB" filter="url(#clay)"/><rect x="565" y="434" width="165" height="22" rx="11" fill="url(#gloss)" pointer-events="none"/><rect x="570" y="468" width="40" height="5" rx="2.5" fill="#1F5A8A" opacity=".6"/><text x="572" y="458" font-size="11" font-weight="700" fill="#3B3355" text-anchor="start" class="mono">bookings</text>
+<rect x="560" y="500" width="175" height="50" rx="16" fill="#FFFDFB" filter="url(#clay)"/><rect x="565" y="504" width="165" height="22" rx="11" fill="url(#gloss)" pointer-events="none"/><rect x="570" y="538" width="40" height="5" rx="2.5" fill="#1F5A8A" opacity=".6"/><text x="572" y="528" font-size="11" font-weight="700" fill="#3B3355" text-anchor="start" class="mono">booking_history</text>
+<rect x="795" y="430" width="175" height="50" rx="16" fill="#FFFDFB" filter="url(#clay)"/><rect x="800" y="434" width="165" height="22" rx="11" fill="url(#gloss)" pointer-events="none"/><rect x="805" y="468" width="40" height="5" rx="2.5" fill="#1E6B45" opacity=".6"/><text x="807" y="458" font-size="11" font-weight="700" fill="#3B3355" text-anchor="start" class="mono">bookings_by_destination</text>
+<rect x="795" y="500" width="175" height="50" rx="16" fill="#FFFDFB" filter="url(#clay)"/><rect x="800" y="504" width="165" height="22" rx="11" fill="url(#gloss)" pointer-events="none"/><rect x="805" y="538" width="40" height="5" rx="2.5" fill="#1E6B45" opacity=".6"/><text x="807" y="528" font-size="11" font-weight="700" fill="#3B3355" text-anchor="start" class="mono">month_end_bookings</text>
+<rect x="1030" y="430" width="175" height="50" rx="16" fill="#FFFDFB" filter="url(#clay)"/><rect x="1035" y="434" width="165" height="22" rx="11" fill="url(#gloss)" pointer-events="none"/><rect x="1040" y="468" width="40" height="5" rx="2.5" fill="#1E6B45" opacity=".6"/><text x="1042" y="458" font-size="11" font-weight="700" fill="#3B3355" text-anchor="start" class="mono">daily_booking_activity</text>
+<rect x="1030" y="500" width="175" height="50" rx="16" fill="#FFFDFB" filter="url(#clay)"/><rect x="1035" y="504" width="165" height="22" rx="11" fill="url(#gloss)" pointer-events="none"/><rect x="1040" y="538" width="40" height="5" rx="2.5" fill="#1E6B45" opacity=".6"/><text x="1042" y="528" font-size="11" font-weight="700" fill="#3B3355" text-anchor="start" class="mono">cancellation_baseline</text>
+<text x="1034" y="418" font-size="12" font-weight="700" fill="#1E6B45" text-anchor="start">from the shared view</text>
+<rect x="60" y="605" width="1200" height="90" rx="26" fill="#FFFDFB" filter="url(#clay)"/><rect x="65" y="609" width="1190" height="40" rx="21" fill="url(#gloss)" pointer-events="none"/><text x="88" y="644" font-size="17" font-weight="800" fill="#4E3A99" text-anchor="start">Guest operations reads views, and no pipeline builds them</text><text x="88" y="670" font-size="13" font-weight="600" fill="#6B6388" text-anchor="start">A view runs its query each time someone reads it, so it is as fresh as booking_updates_clean.</text>
+</svg>

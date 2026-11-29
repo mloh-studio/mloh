@@ -1,0 +1,111 @@
+x-schemas: &schemas
+  catalog: ${var.catalog}
+  bronze_schema: ${resources.schemas.bronze.name}
+  silver_schema: ${resources.schemas.silver.name}
+  gold_schema: ${resources.schemas.gold.name}
+
+resources:
+  jobs:
+    setup:
+      name: rental-setup
+      tasks:
+        - task_key: bronze_first_load
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ../src/bronze/first_load.sql
+            parameters: *schemas
+        - task_key: live_once
+          depends_on: [{ task_key: bronze_first_load }]
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.live.id}
+        - task_key: silver_views
+          depends_on: [{ task_key: live_once }]
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ../src/silver/views.sql
+            parameters: *schemas
+        - task_key: batch_pipeline
+          depends_on: [{ task_key: silver_views }]
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.batch.id}
+        - task_key: gold_views
+          depends_on: [{ task_key: batch_pipeline }]
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ../src/gold/views.sql
+            parameters: *schemas
+        - task_key: live_views
+          depends_on: [{ task_key: batch_pipeline }]
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ../src/gold/live_views.sql
+            parameters: *schemas
+
+    live_feed:
+      name: rental-live-feed
+      continuous:
+        pause_status: ${var.live_status}
+      tasks:
+        - task_key: live_pipeline
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.live.id}
+
+    simulate_feed:
+      name: rental-simulate-feed
+      parameters:
+        - { name: batch_size, default: "5" }
+        - { name: interval_seconds, default: "5" }
+        - { name: minutes, default: "30" }
+        - { name: late_share, default: "0.1" }
+        - { name: resend_share, default: "0.02" }
+        - { name: spike_at_minute, default: "5" }
+        - { name: spike_destination, default: "" }
+      tasks:
+        - task_key: simulate
+          environment_key: default
+          spark_python_task:
+            python_file: ../src/feed/simulate_feed.py
+            parameters:
+              - --table=${var.catalog}.${resources.schemas.bronze.name}.booking_updates
+              - --batch_size={{job.parameters.batch_size}}
+              - --interval_seconds={{job.parameters.interval_seconds}}
+              - --minutes={{job.parameters.minutes}}
+              - --late_share={{job.parameters.late_share}}
+              - --resend_share={{job.parameters.resend_share}}
+              - --spike_at_minute={{job.parameters.spike_at_minute}}
+              - --spike_destination={{job.parameters.spike_destination}}
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "4"
+
+    daily_refresh:
+      name: rental-daily-refresh
+      schedule:
+        quartz_cron_expression: "0 0 6 * * ?"
+        timezone_id: UTC
+        pause_status: ${var.schedule_status}
+      tasks:
+        - task_key: freshness_check
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ../tests/freshness_check.sql
+            parameters: *schemas
+        - task_key: batch_pipeline
+          depends_on: [{ task_key: freshness_check }]
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.batch.id}
+        - task_key: data_tests
+          depends_on: [{ task_key: batch_pipeline }]
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ../tests/data_tests.sql
+            parameters:
+              <<: *schemas
+              run_start: "{{job.start_time.iso_datetime}}"

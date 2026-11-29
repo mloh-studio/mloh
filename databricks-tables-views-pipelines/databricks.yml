@@ -1,0 +1,32 @@
+bundle:
+  name: databricks-tables-views-pipelines
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Existing Unity Catalog catalog.
+    default: workspace
+  prefix:
+    description: Start of every schema name. The bundle creates <prefix>_bronze, <prefix>_silver and <prefix>_gold.
+    default: rental
+  warehouse_id:
+    description: SQL warehouse for the SQL tasks. Override with BUNDLE_VAR_warehouse_id.
+    lookup:
+      warehouse: Serverless Starter Warehouse
+  schedule_status:
+    description: Whether the daily job's schedule is switched on.
+    default: PAUSED
+  live_status:
+    description: UNPAUSED keeps the live pipeline running, which costs compute the whole time.
+    default: PAUSED
+
+targets:
+  shared:
+    default: true
+    workspace:
+      root_path: ~/.bundle/${bundle.name}/${bundle.target}
+
+  dev:
+    mode: development

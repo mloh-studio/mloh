@@ -219,3 +219,14 @@ __marimo__/
 
 # graphify
 graphify-out/
+# macOS
+.DS_Store
+# Databricks bundle state
+.databricks/
+# Claude Code local settings and worktrees
+.claude/settings.local.json
+.claude/worktrees/
+# Superpowers working files
+.superpowers/
+# Superpowers plans and specs
+docs/superpowers/

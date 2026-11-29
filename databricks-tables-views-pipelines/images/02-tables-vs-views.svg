@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 720" width="1320" height="720" role="img" aria-labelledby="t d">
+<title id="t">Managed table, view, materialized view and streaming table compared</title>
+<desc id="d">A managed table stores rows you write. A view stores only a query. A materialized view stores a query result and refreshes it. A streaming table reads each new row one time and appends it. Metric views and dynamic views are views with one more job.</desc>
+<style>
+text { font-family: ui-rounded, 'SF Pro Rounded', Nunito, 'Varela Round', 'Segoe UI', system-ui, sans-serif; }
+.mono { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
+.float { animation: float 5s ease-in-out infinite; transform-box: fill-box; }
+@keyframes float { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-5px) } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+
+.slide { animation: slide 4s ease-in-out infinite; transform-box: fill-box; }
+@keyframes slide { 0%,15% { transform: translateX(70px); opacity: 0 } 40%,85% { transform: translateX(0); opacity: 1 } 100% { opacity: 0 } }
+.blink1, .blink2, .blink3 { animation: blink 4s ease-in-out infinite; }
+.blink2 { animation-delay: .25s } .blink3 { animation-delay: .5s }
+@keyframes blink { 0%,20% { opacity: 0 } 35%,65% { opacity: 1 } 80%,100% { opacity: 0 } }
+.spin { animation: spin 4s linear infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes spin { to { transform: rotate(360deg) } }
+.grow { animation: grow 4s ease-in-out infinite; transform-box: fill-box; transform-origin: left center; }
+@keyframes grow { 0%,30% { transform: scaleX(.55) } 50%,100% { transform: scaleX(1) } }
+.append { animation: append 4.5s ease-in-out infinite; transform-box: fill-box; transform-origin: left center; }
+@keyframes append { 0%,55% { transform: scaleX(0); opacity: 0 } 70%,92% { transform: scaleX(1); opacity: 1 } 100% { opacity: 0 } }
+</style>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#F8F3FD"/><stop offset="1" stop-color="#EDF3FB"/>
+  </linearGradient>
+  <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#fff" stop-opacity=".65"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+  </linearGradient>
+  <filter id="clay" x="-25%" y="-25%" width="150%" height="165%" color-interpolation-filters="sRGB">
+    <feGaussianBlur in="SourceAlpha" stdDeviation="8" result="blur"/>
+    <feOffset in="blur" dx="6" dy="10" result="ob"/>
+    <feFlood flood-color="#4B3B7A" flood-opacity=".20"/>
+    <feComposite in2="ob" operator="in" result="outer"/>
+    <feComponentTransfer in="SourceAlpha" result="inv"><feFuncA type="table" tableValues="1 0"/></feComponentTransfer>
+    <feGaussianBlur in="inv" stdDeviation="5" result="invb"/>
+    <feOffset in="invb" dx="-4" dy="-6" result="d"/>
+    <feFlood flood-color="#2A1F4D" flood-opacity=".13"/>
+    <feComposite in2="d" operator="in"/>
+    <feComposite in2="SourceAlpha" operator="in" result="innerDark"/>
+    <feOffset in="invb" dx="4" dy="5" result="l"/>
+    <feFlood flood-color="#fff" flood-opacity=".85"/>
+    <feComposite in2="l" operator="in"/>
+    <feComposite in2="SourceAlpha" operator="in" result="innerLight"/>
+    <feMerge><feMergeNode in="outer"/><feMergeNode in="SourceGraphic"/><feMergeNode in="innerDark"/><feMergeNode in="innerLight"/></feMerge>
+  </filter>
+  <filter id="soft" x="-30%" y="-30%" width="160%" height="170%">
+    <feDropShadow dx="3" dy="5" stdDeviation="4" flood-color="#4B3B7A" flood-opacity=".18"/>
+  </filter>
+</defs>
+<rect width="1320" height="720" rx="36" fill="url(#bg)"/>
+<text x="60" y="70" font-size="30" font-weight="800" fill="#3B3355" text-anchor="start">What each type stores</text><text x="60" y="102" font-size="17" font-weight="500" fill="#6B6388" text-anchor="start">It also shows what keeps each one up to date. Metric views and dynamic views are views with one more job.</text>
+<rect x="60" y="135" width="280" height="430" rx="30" fill="#FFFDFB" filter="url(#clay)"/><rect x="65" y="139" width="270" height="194" rx="25" fill="url(#gloss)" pointer-events="none"/>
+<rect x="80" y="155" width="240" height="170" rx="20" fill="#FBD9B8" opacity=".5"/>
+<rect x="120" y="185" width="160" height="20" rx="10" fill="#F3B987" filter="url(#clay)"/><rect x="125" y="189" width="150" height="9" rx="5" fill="url(#gloss)" pointer-events="none"/>
+<rect x="120" y="215" width="160" height="20" rx="10" fill="#F3B987" filter="url(#clay)"/><rect x="125" y="219" width="150" height="9" rx="5" fill="url(#gloss)" pointer-events="none"/>
+<rect x="120" y="245" width="160" height="20" rx="10" fill="#F3B987" filter="url(#clay)"/><rect x="125" y="249" width="150" height="9" rx="5" fill="url(#gloss)" pointer-events="none"/>
+<g class="slide"><rect x="120" y="275" width="160" height="20" rx="10" fill="#F3B987" filter="url(#clay)"/><rect x="125" y="279" width="150" height="9" rx="5" fill="url(#gloss)" pointer-events="none"/></g>
+<rect x="92" y="163" width="102" height="19" rx="9.5" fill="#fff"/><text x="143.0" y="175.5" font-size="10" font-weight="700" fill="#8A4B12" text-anchor="middle">INSERT / MERGE</text>
+<text x="84" y="360" font-size="22" font-weight="800" fill="#3B3355" text-anchor="start">Managed table</text>
+<text x="84" y="390" font-size="15" font-weight="500" fill="#3B3355" text-anchor="start">Stores rows. You decide</text>
+<text x="84" y="412" font-size="15" font-weight="500" fill="#3B3355" text-anchor="start">what goes in, and when.</text>
+<text x="84" y="462" font-size="11" font-weight="800" fill="#8A4B12" text-anchor="start">GOOD FOR</text><text x="84" y="482" font-size="14" font-weight="600" fill="#3B3355" text-anchor="start">raw data as it arrived</text>
+<text x="84" y="515" font-size="11" font-weight="800" fill="#B4436C" text-anchor="start">WATCH OUT</text><text x="84" y="535" font-size="14" font-weight="600" fill="#3B3355" text-anchor="start">you write all the update logic</text>
+<rect x="365" y="135" width="280" height="430" rx="30" fill="#FFFDFB" filter="url(#clay)"/><rect x="370" y="139" width="270" height="194" rx="25" fill="url(#gloss)" pointer-events="none"/>
+<rect x="385" y="155" width="240" height="170" rx="20" fill="#DDD3FA" opacity=".5"/>
+<rect x="425" y="185" width="160" height="112" rx="14" fill="none" stroke="#4E3A99" stroke-width="2" stroke-dasharray="6 6" opacity=".5"/>
+<rect x="399" y="169" width="110" height="46" rx="12" fill="#FFFDFB" filter="url(#clay)"/><rect x="404" y="173" width="100" height="21" rx="7" fill="url(#gloss)" pointer-events="none"/><text x="411" y="189" font-size="12" font-weight="700" fill="#4E3A99" text-anchor="start" class="mono">SELECT …</text><text x="411" y="205" font-size="12" font-weight="700" fill="#4E3A99" text-anchor="start" class="mono">FROM …</text>
+<rect class="blink1" x="441" y="231" width="128" height="14" rx="7" fill="#4E3A99" opacity="0"/>
+<rect class="blink2" x="441" y="253" width="128" height="14" rx="7" fill="#4E3A99" opacity="0"/>
+<rect class="blink3" x="441" y="275" width="128" height="14" rx="7" fill="#4E3A99" opacity="0"/>
+<text x="611" y="313" font-size="11" font-weight="700" fill="#4E3A99" text-anchor="end">nothing stored</text>
+<text x="389" y="360" font-size="22" font-weight="800" fill="#3B3355" text-anchor="start">View</text>
+<text x="389" y="390" font-size="15" font-weight="500" fill="#3B3355" text-anchor="start">Stores only the query.</text>
+<text x="389" y="412" font-size="15" font-weight="500" fill="#3B3355" text-anchor="start">Runs it each time you read.</text>
+<text x="389" y="462" font-size="11" font-weight="800" fill="#4E3A99" text-anchor="start">GOOD FOR</text><text x="389" y="482" font-size="14" font-weight="600" fill="#3B3355" text-anchor="start">joins, filters, renames</text>
+<text x="389" y="515" font-size="11" font-weight="800" fill="#B4436C" text-anchor="start">WATCH OUT</text><text x="389" y="535" font-size="14" font-weight="600" fill="#3B3355" text-anchor="start">a slow query stays slow</text>
+<rect x="670" y="135" width="280" height="430" rx="30" fill="#FFFDFB" filter="url(#clay)"/><rect x="675" y="139" width="270" height="194" rx="25" fill="url(#gloss)" pointer-events="none"/>
+<rect x="690" y="155" width="240" height="170" rx="20" fill="#C8EDD9" opacity=".5"/>
+<g><rect x="720" y="195" width="150" height="18" rx="9" fill="#8FD3AE" filter="url(#clay)"/><rect x="725" y="199" width="140" height="8" rx="4" fill="url(#gloss)" pointer-events="none"/></g>
+<g><rect x="720" y="223" width="138" height="18" rx="9" fill="#8FD3AE" filter="url(#clay)"/><rect x="725" y="227" width="128" height="8" rx="4" fill="url(#gloss)" pointer-events="none"/></g>
+<g class="grow"><rect x="720" y="251" width="126" height="18" rx="9" fill="#8FD3AE" filter="url(#clay)"/><rect x="725" y="255" width="116" height="8" rx="4" fill="url(#gloss)" pointer-events="none"/></g>
+<g><rect x="720" y="279" width="114" height="18" rx="9" fill="#8FD3AE" filter="url(#clay)"/><rect x="725" y="283" width="104" height="8" rx="4" fill="url(#gloss)" pointer-events="none"/></g>
+<g class="spin"><path d="M879 195 a13 13 0 1 1 4 9.5" fill="none" stroke="#1E6B45" stroke-width="4" stroke-linecap="round"/><path d="M873 199 l6 -7 l5 8z" fill="#1E6B45"/></g>
+<text x="694" y="360" font-size="22" font-weight="800" fill="#3B3355" text-anchor="start">Materialized view</text>
+<text x="694" y="390" font-size="15" font-weight="500" fill="#3B3355" text-anchor="start">Stores the query result.</text>
+<text x="694" y="412" font-size="15" font-weight="500" fill="#3B3355" text-anchor="start">A refresh brings it up to date.</text>
+<text x="694" y="462" font-size="11" font-weight="800" fill="#1E6B45" text-anchor="start">GOOD FOR</text><text x="694" y="482" font-size="14" font-weight="600" fill="#3B3355" text-anchor="start">large summaries</text>
+<text x="694" y="515" font-size="11" font-weight="800" fill="#B4436C" text-anchor="start">WATCH OUT</text><text x="694" y="535" font-size="14" font-weight="600" fill="#3B3355" text-anchor="start">as fresh as the last refresh</text>
+<rect x="975" y="135" width="280" height="430" rx="30" fill="#FFFDFB" filter="url(#clay)"/><rect x="980" y="139" width="270" height="194" rx="25" fill="url(#gloss)" pointer-events="none"/>
+<rect x="995" y="155" width="240" height="170" rx="20" fill="#C4E1FA" opacity=".5"/>
+<path d="M1005 205 H1075" fill="none" stroke="#1F5A8A" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 10"/>
+<circle r="5" fill="#1F5A8A" filter="url(#soft)" opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.08;.9;1" dur="2.2s" begin="0.00s" repeatCount="indefinite"/><animateMotion path="M1003 205 H1087" dur="2.2s" begin="0.00s" repeatCount="indefinite" calcMode="spline" keyTimes="0;1" keySplines=".4 0 .6 1"/></circle><circle r="5" fill="#1F5A8A" filter="url(#soft)" opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.08;.9;1" dur="2.2s" begin="0.73s" repeatCount="indefinite"/><animateMotion path="M1003 205 H1087" dur="2.2s" begin="0.73s" repeatCount="indefinite" calcMode="spline" keyTimes="0;1" keySplines=".4 0 .6 1"/></circle><circle r="5" fill="#1F5A8A" filter="url(#soft)" opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.08;.9;1" dur="2.2s" begin="1.47s" repeatCount="indefinite"/><animateMotion path="M1003 205 H1087" dur="2.2s" begin="1.47s" repeatCount="indefinite" calcMode="spline" keyTimes="0;1" keySplines=".4 0 .6 1"/></circle>
+<rect x="1091" y="195" width="110" height="18" rx="9" fill="#93C6F0" filter="url(#clay)"/><rect x="1096" y="199" width="100" height="8" rx="4" fill="url(#gloss)" pointer-events="none"/>
+<rect x="1091" y="223" width="110" height="18" rx="9" fill="#93C6F0" filter="url(#clay)"/><rect x="1096" y="227" width="100" height="8" rx="4" fill="url(#gloss)" pointer-events="none"/>
+<rect x="1091" y="251" width="110" height="18" rx="9" fill="#93C6F0" filter="url(#clay)"/><rect x="1096" y="255" width="100" height="8" rx="4" fill="url(#gloss)" pointer-events="none"/>
+<g class="append"><rect x="1091" y="279" width="110" height="18" rx="9" fill="#93C6F0" filter="url(#clay)"/><rect x="1096" y="283" width="100" height="8" rx="4" fill="url(#gloss)" pointer-events="none"/></g>
+<text x="999" y="360" font-size="22" font-weight="800" fill="#3B3355" text-anchor="start">Streaming table</text>
+<text x="999" y="390" font-size="15" font-weight="500" fill="#3B3355" text-anchor="start">Reads each new row one time</text>
+<text x="999" y="412" font-size="15" font-weight="500" fill="#3B3355" text-anchor="start">and appends it.</text>
+<text x="999" y="462" font-size="11" font-weight="800" fill="#1F5A8A" text-anchor="start">GOOD FOR</text><text x="999" y="482" font-size="14" font-weight="600" fill="#3B3355" text-anchor="start">big or live sources</text>
+<text x="999" y="515" font-size="11" font-weight="800" fill="#B4436C" text-anchor="start">WATCH OUT</text><text x="999" y="535" font-size="14" font-weight="600" fill="#3B3355" text-anchor="start">it keeps duplicates</text>
+<rect x="60" y="600" width="585" height="76" rx="24" fill="#FFFDFB" filter="url(#clay)"/><rect x="65" y="604" width="575" height="34" rx="19" fill="url(#gloss)" pointer-events="none"/><circle cx="96" cy="638" r="14" fill="#FAD0DF"/><text x="122" y="632" font-size="16" font-weight="800" fill="#8F2E55" text-anchor="start">Metric view</text><text x="122" y="654" font-size="13.5" font-weight="500" fill="#3B3355" text-anchor="start">The semantic layer: one definition of each metric for every tool.</text>
+<rect x="670" y="600" width="585" height="76" rx="24" fill="#FFFDFB" filter="url(#clay)"/><rect x="675" y="604" width="575" height="34" rx="19" fill="url(#gloss)" pointer-events="none"/><circle cx="706" cy="638" r="14" fill="#DDD3FA"/><text x="732" y="632" font-size="16" font-weight="800" fill="#4E3A99" text-anchor="start">Dynamic view</text><text x="732" y="654" font-size="13.5" font-weight="500" fill="#3B3355" text-anchor="start">Shows each group different data. Prefer row filters and masks.</text>
+</svg>

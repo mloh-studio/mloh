@@ -1,0 +1,28 @@
+x-schemas: &schemas
+  bronze_schema: ${resources.schemas.bronze.name}
+  silver_schema: ${resources.schemas.silver.name}
+  gold_schema: ${resources.schemas.gold.name}
+
+resources:
+  pipelines:
+    live:
+      name: rental-live-pipeline
+      catalog: ${var.catalog}
+      schema: ${resources.schemas.silver.name}
+      serverless: true
+      configuration: *schemas
+      libraries:
+        - file:
+            path: ../src/silver/booking_updates_clean.py
+
+    batch:
+      name: rental-batch-pipeline
+      catalog: ${var.catalog}
+      schema: ${resources.schemas.silver.name}
+      serverless: true
+      configuration: *schemas
+      libraries:
+        - file:
+            path: ../src/silver/bookings_pipeline.sql
+        - file:
+            path: ../src/gold/batch_pipeline.sql

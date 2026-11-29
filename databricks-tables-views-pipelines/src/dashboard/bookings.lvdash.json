@@ -1,0 +1,683 @@
+{
+  "datasets": [
+    {
+      "name": "live",
+      "displayName": "Changes in the last hour",
+      "queryLines": [
+        "SELECT destination, status, changes,\n",
+        "  timestampdiff(SECOND, max(newest_loaded_at) OVER (), current_timestamp()) AS seconds_behind\n",
+        "FROM live_activity_last_hour\n"
+      ]
+    },
+    {
+      "name": "live_top",
+      "displayName": "Busiest destinations in the last hour",
+      "queryLines": [
+        "WITH ranked AS (\n",
+        "  SELECT destination, row_number() OVER (ORDER BY sum(changes) DESC, destination) AS rank\n",
+        "  FROM live_activity_last_hour\n",
+        "  GROUP BY destination\n",
+        ")\n",
+        "SELECT l.destination, l.status, l.changes\n",
+        "FROM live_activity_last_hour AS l\n",
+        "JOIN ranked AS r ON r.destination = l.destination AND r.rank <= 10\n"
+      ]
+    },
+    {
+      "name": "spikes",
+      "displayName": "Cancellation spikes",
+      "queryLines": [
+        "SELECT destination, changes, cancellations, cancellation_rate, usual_rate,\n",
+        "  CASE WHEN is_spike THEN 'Spike' ELSE '' END AS flag,\n",
+        "  CAST(is_spike AS INT) AS spike\n",
+        "FROM cancellation_spikes\n",
+        "ORDER BY is_spike DESC, cancellations DESC\n"
+      ]
+    },
+    {
+      "name": "recent",
+      "displayName": "Latest cancellations",
+      "queryLines": [
+        "SELECT cancelled_at, destination, title, booking_id, user_id, total_amount\n",
+        "FROM recent_cancellations\n",
+        "ORDER BY cancelled_at DESC\n",
+        "LIMIT 100\n"
+      ]
+    },
+    {
+      "name": "daily",
+      "displayName": "Daily booking activity",
+      "queryLines": [
+        "SELECT activity_date, destination, status, changes, total_amount\n",
+        "FROM daily_booking_activity\n",
+        "WHERE activity_date >= date_sub(current_date(), 90)\n",
+        "ORDER BY activity_date\n"
+      ]
+    },
+    {
+      "name": "current",
+      "displayName": "Bookings by destination",
+      "queryLines": [
+        "SELECT destination, status, bookings\n",
+        "FROM bookings_by_destination\n"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "live",
+      "displayName": "Live operations",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "live-title",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Live operations"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "seconds-behind",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "live",
+                  "fields": [
+                    {
+                      "name": "max(seconds_behind)",
+                      "expression": "MAX(`seconds_behind`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "max(seconds_behind)",
+                  "displayName": "Seconds since the newest change"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Seconds since the newest change"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 1,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "changes-hour",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "live",
+                  "fields": [
+                    {
+                      "name": "sum(changes)",
+                      "expression": "SUM(`changes`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(changes)",
+                  "displayName": "Changes in the last hour"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Changes in the last hour"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 1,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "cancels-hour",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "spikes",
+                  "fields": [
+                    {
+                      "name": "sum(cancellations)",
+                      "expression": "SUM(`cancellations`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(cancellations)",
+                  "displayName": "Cancellations in the last hour"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Cancellations in the last hour"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 1,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "spike-count",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "spikes",
+                  "fields": [
+                    {
+                      "name": "sum(spike)",
+                      "expression": "SUM(`spike`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(spike)",
+                  "displayName": "Destinations with a spike"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Destinations with a spike"
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 1,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "spike-table",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "spikes",
+                  "fields": [
+                    {
+                      "name": "flag",
+                      "expression": "`flag`"
+                    },
+                    {
+                      "name": "destination",
+                      "expression": "`destination`"
+                    },
+                    {
+                      "name": "changes",
+                      "expression": "`changes`"
+                    },
+                    {
+                      "name": "cancellations",
+                      "expression": "`cancellations`"
+                    },
+                    {
+                      "name": "cancellation_rate",
+                      "expression": "`cancellation_rate`"
+                    },
+                    {
+                      "name": "usual_rate",
+                      "expression": "`usual_rate`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "flag",
+                    "displayName": "Flag"
+                  },
+                  {
+                    "fieldName": "destination",
+                    "displayName": "Destination"
+                  },
+                  {
+                    "fieldName": "changes",
+                    "displayName": "Changes"
+                  },
+                  {
+                    "fieldName": "cancellations",
+                    "displayName": "Cancellations"
+                  },
+                  {
+                    "fieldName": "cancellation_rate",
+                    "displayName": "Rate now",
+                    "format": {
+                      "type": "number-percent",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 1
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "usual_rate",
+                    "displayName": "Usual rate",
+                    "format": {
+                      "type": "number-percent",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Cancellation rate in the last hour against usual"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 4,
+            "width": 6,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "busiest",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "live_top",
+                  "fields": [
+                    {
+                      "name": "destination",
+                      "expression": "`destination`"
+                    },
+                    {
+                      "name": "sum(changes)",
+                      "expression": "SUM(`changes`)"
+                    },
+                    {
+                      "name": "status",
+                      "expression": "`status`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "sum(changes)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": ""
+                },
+                "y": {
+                  "fieldName": "destination",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "x-reversed"
+                    }
+                  },
+                  "displayName": ""
+                },
+                "color": {
+                  "fieldName": "status",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Status"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Ten busiest destinations in the last hour"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 4,
+            "width": 6,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "recent-table",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "recent",
+                  "fields": [
+                    {
+                      "name": "cancelled_at",
+                      "expression": "`cancelled_at`"
+                    },
+                    {
+                      "name": "destination",
+                      "expression": "`destination`"
+                    },
+                    {
+                      "name": "title",
+                      "expression": "`title`"
+                    },
+                    {
+                      "name": "booking_id",
+                      "expression": "`booking_id`"
+                    },
+                    {
+                      "name": "user_id",
+                      "expression": "`user_id`"
+                    },
+                    {
+                      "name": "total_amount",
+                      "expression": "`total_amount`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "cancelled_at",
+                    "displayName": "Cancelled at"
+                  },
+                  {
+                    "fieldName": "destination",
+                    "displayName": "Destination"
+                  },
+                  {
+                    "fieldName": "title",
+                    "displayName": "Property"
+                  },
+                  {
+                    "fieldName": "booking_id",
+                    "displayName": "Booking"
+                  },
+                  {
+                    "fieldName": "user_id",
+                    "displayName": "Guest ID"
+                  },
+                  {
+                    "fieldName": "total_amount",
+                    "displayName": "Amount"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Cancellations to follow up, newest first"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 11,
+            "width": 12,
+            "height": 7
+          }
+        }
+      ]
+    },
+    {
+      "name": "daily",
+      "displayName": "Daily bookings",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "daily-title",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Daily bookings"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "daily-line",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "daily",
+                  "fields": [
+                    {
+                      "name": "daily(activity_date)",
+                      "expression": "DATE_TRUNC(\"DAY\", `activity_date`)"
+                    },
+                    {
+                      "name": "sum(changes)",
+                      "expression": "SUM(`changes`)"
+                    },
+                    {
+                      "name": "status",
+                      "expression": "`status`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "daily(activity_date)",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": ""
+                },
+                "y": {
+                  "fieldName": "sum(changes)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": ""
+                },
+                "color": {
+                  "fieldName": "status",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Status"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Booking changes per day, last 90 days"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 1,
+            "width": 12,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "current-bar",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "current",
+                  "fields": [
+                    {
+                      "name": "destination",
+                      "expression": "`destination`"
+                    },
+                    {
+                      "name": "sum(bookings)",
+                      "expression": "SUM(`bookings`)"
+                    },
+                    {
+                      "name": "status",
+                      "expression": "`status`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "sum(bookings)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": ""
+                },
+                "y": {
+                  "fieldName": "destination",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "x-reversed"
+                    }
+                  },
+                  "displayName": ""
+                },
+                "color": {
+                  "fieldName": "status",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Status"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Where bookings stand now, per destination"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 8,
+            "width": 12,
+            "height": 12
+          }
+        }
+      ]
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "canvasBackgroundColor": {
+        "light": "#FCFCFC",
+        "dark": "#1F272D"
+      },
+      "widgetBackgroundColor": {
+        "light": "#FFFFFF",
+        "dark": "#11171C"
+      },
+      "fontColor": {
+        "light": "#11171C",
+        "dark": "#E8ECF0"
+      },
+      "selectionColor": {
+        "light": "#2272B4",
+        "dark": "#8ACAFF"
+      },
+      "visualizationColors": [
+        "#0072B2",
+        "#E69F00",
+        "#009E73",
+        "#CC79A7",
+        "#D55E00"
+      ],
+      "widgetHeaderAlignment": "LEFT"
+    }
+  }
+}
