@@ -59,13 +59,20 @@ Open the `Rental bookings` dashboard and click refresh to see new numbers.
 After five minutes the simulator sends a burst of cancellations for one
 destination, which shows up as a spike. The simulator runs for 30 minutes.
 
-The live pipeline costs compute until you stop it. Pausing the job isn't
-enough, so also cancel its run:
+The live pipeline costs compute until you stop it. Deploy again without
+`--var live_status=UNPAUSED` to pause the job, then cancel the run that's
+still going (this needs `jq`):
 
 ```bash
 databricks bundle deploy
-databricks jobs cancel-all-runs --job-id <live_feed job id from databricks bundle summary>
 ```
+
+```bash
+databricks jobs cancel-all-runs --job-id $(databricks bundle summary -o json | jq -r '.resources.jobs.live_feed.id')
+```
+
+Without `jq`, run `databricks bundle summary` and take the number after
+`/jobs/` in the `live_feed` job URL.
 
 ## Run the daily job
 
